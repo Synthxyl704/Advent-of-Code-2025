@@ -9,6 +9,9 @@
 // #include <sstream>
 // #include <string>
 #include <charconv>
+#include <algorithm>
+#include <iterator>
+#include <cctype>
 // i hate preprocessors
 
 // using namespace std; // hell no fuck you whoever in my life has encouraged me to use this
@@ -109,63 +112,84 @@ namespace arx {
     } // i also again realized that an empty function statement still works for whatever reason
 }
 
-void ANTiDecoyPasswordCalc(std::string inputDocStr_ANTi/* https://adventofcode.com/2025/day/1/input */) {
+// void ANTiDecoyPasswordCalc(std::string inputDocStr_ANTi /* https://adventofcode.com/2025/day/1/input  */) {
+//     int32_t actualPasswordIsACounter {0};
+//     int32_t currentDialPointIndex {initialDialValuePointIndex}; // 50
+//     // int32_t currentDialPointIndexValue;
+
+//     // initial = 50
+//     // 50 -> L68 = (50 - 68) = (go (-18x) backwards)
+//     // then if R[X], 50 + X add
+//     // if current - L/R[X] = negative int -> switch to 99 
+//     // rotate = traversal
+//     for (size_t inx {0}; inx < arx::directionAlphaEnclosure.size() /* total lines */; inx = std::plus<size_t>()(inx, 1)) {
+//         if (arx::directionAlphaEnclosure[inx] == LEFT_DIRECTION) /* 'L' */ {
+//             printf("\nINITIAL: C-IDX[%d] R-L[%d]x", currentDialPointIndex, arx::directionIntEnclosure[inx]);
+//             if ((currentDialPointIndex - arx::directionIntEnclosure[inx]) < 0) {
+
+//                 // --(18) = abs(50 - 68)
+//                 // correct
+//                 // but if there is no 0
+
+//                 int32_t timesToDialInLeftDirection {abs(currentDialPointIndex - arx::directionIntEnclosure[inx])}; 
+//                 // currentDialPointIndex = 100; 
+//                 currentDialPointIndex = (currentDialPointIndex - arx::directionIntEnclosure[inx]) % 100;
+//                 if (currentDialPointIndex < 0) {
+//                     currentDialPointIndex += 100;
+//                 }
+//                 goto lsprint;
+//             }
+
+//             // if not 0, then resume normally, should return good value
+//             // if <0, it will be 99 - timesToDialInLeftDirection
+//             currentDialPointIndex -= arx::directionIntEnclosure[inx];
+
+//             lsprint:
+//             if (currentDialPointIndex == 0) { actualPasswordIsACounter += 1; }
+//             printf("\nturned dial [%d] times in iteration %d, now points at %d\n", arx::directionIntEnclosure[inx], (inx + 1), currentDialPointIndex);
+//         } else if (arx::directionAlphaEnclosure[inx] == RIGHT_DIRECTION) /* 'R' */ {
+//             printf("\nINITIAL: C-IDX[%d] R-R[%d]x", currentDialPointIndex, arx::directionIntEnclosure[inx]);
+//             if ((currentDialPointIndex + arx::directionIntEnclosure[inx]) > 99) {
+//                 // printf("\n\nyes\n\n");
+//                 // 52
+//                 // ttr = 49
+//                 int32_t timesToDialInRightDirection {((currentDialPointIndex + arx::directionIntEnclosure[inx]) - 100)}; 
+//                 // currentDialPointIndex = -1;
+//                 currentDialPointIndex = (currentDialPointIndex + arx::directionIntEnclosure[inx]) % 100; // i really dont like this moddulo logic
+//                 goto rsprint; 
+//             }
+
+//             currentDialPointIndex += arx::directionIntEnclosure[inx];
+
+//             rsprint:
+//             if (currentDialPointIndex == 0) { actualPasswordIsACounter += 1; }
+//             printf("\nturned dial [%d] times in iteration %d, points at %d\n", arx::directionIntEnclosure[inx], (inx + 1), currentDialPointIndex);
+//         } 
+//     } 
+            
+//     // return actualPasswordIsACounter;
+//     printf("\n\nACTUAL PASSWORD: [%d]\n\n", actualPasswordIsACounter);
+// }
+
+void ANTiDecoyPasswordCalc(std::string inputDocStr_ANTi) {
     int32_t actualPasswordIsACounter {0};
-    int32_t currentDialPointIndex {initialDialValuePointIndex}; // 50
-    int32_t currentDialPointIndexValue;
+    int32_t currentDialPointIndex {50};
 
-    // initial = 50
-    // 50 -> L68 = (50 - 68) = (go (-18x) backwards)
-    // then if R[X], 50 + X add
-    // if current - L/R[X] = negative int -> switch to 99 
-    // rotate = traversal
-    for (size_t inx {0}; inx < arx::directionAlphaEnclosure.size() /* total lines */; inx = std::plus<size_t>()(inx, 1)) {
+    // arx::dualAssignment(inputDocStr_ANTi);
+    
+    for (size_t inx {0}; inx < arx::directionAlphaEnclosure.size(); inx += 1) {
 
-        if (arx::directionAlphaEnclosure[inx] == LEFT_DIRECTION) /* 'L' */ {
-            printf("\nINITIAL: C-IDX[%d] R-L[%d]x", currentDialPointIndex, arx::directionIntEnclosure[inx]);
-            if ((currentDialPointIndex - arx::directionIntEnclosure[inx]) < 0) {
-
-                // --(18) = abs(50 - 68)
-                // correct
-                // but if there is no 0
-
-                int32_t timesToDialInLeftDirection {abs(currentDialPointIndex - arx::directionIntEnclosure[inx]) - 1}; 
-                currentDialPointIndex = 99;
-                currentDialPointIndex -= timesToDialInLeftDirection;
-                goto lsprint;
-            }
-
-            // if not 0, then resume normally, should return good value
-            // if <0, it will be 99 - timesToDialInLeftDirection
-            currentDialPointIndex -= arx::directionIntEnclosure[inx];
-
-            lsprint:
+        (arx::directionAlphaEnclosure[inx] == 'L') ? currentDialPointIndex -= arx::directionIntEnclosure[inx]
+                                                   : currentDialPointIndex += arx::directionIntEnclosure[inx];
+        
+        currentDialPointIndex %= 100; // i REALLY dont like the modulo logic....// 
+        if (currentDialPointIndex < 0) { currentDialPointIndex += 100; }
+        if (currentDialPointIndex == 0) { actualPasswordIsACounter += 1; }
+    }
             
-            if (currentDialPointIndex == 0) { actualPasswordIsACounter += 1; }
-            printf("\nturned dial [%d] times in iteration %d, now points at %d\n", arx::directionIntEnclosure[inx], (inx + 1), currentDialPointIndex);
-        } else if (arx::directionAlphaEnclosure[inx] == RIGHT_DIRECTION) /* 'R' */ {
-            printf("\nINITIAL: C-IDX[%d] R-R[%d]x", currentDialPointIndex, arx::directionIntEnclosure[inx]);
-            if ((currentDialPointIndex + arx::directionIntEnclosure[inx]) > 99) {
-                // printf("\n\nyes\n\n");
-                // 52
-                // ttr = 49
-                int32_t timesToDialInRightDirection {((currentDialPointIndex + arx::directionIntEnclosure[inx]) - 99) - 1}; // initialize absolute anyway LOL
-                currentDialPointIndex = 0;
-                currentDialPointIndex += timesToDialInRightDirection;
-                goto rsprint; 
-            }
-
-            currentDialPointIndex += arx::directionIntEnclosure[inx];
-
-            rsprint:
-            if (currentDialPointIndex == 0) { actualPasswordIsACounter += 1; }
-            printf("\nturned dial [%d] times in iteration %d, points at %d\n", arx::directionIntEnclosure[inx], (inx + 1), currentDialPointIndex);
-        } 
-    } 
-            
-    // return actualPasswordIsACounter;
     printf("\n\nACTUAL PASSWORD: [%d]\n\n", actualPasswordIsACounter);
 }
+
 
 int32_t main(int32_t argc, char *argv[]) {
     // std::cout << initialDialValuePointIndex << " | " << dialArray[initialDialValuePointIndex]; // pts at THAT index
@@ -178,6 +202,11 @@ int32_t main(int32_t argc, char *argv[]) {
     std::string inputDocument(
         (std::istreambuf_iterator<char>(file)),
         std::istreambuf_iterator<char>()
+    );
+
+    inputDocument.erase(
+        std::remove(inputDocument.begin(), inputDocument.end(), '\n'),
+        inputDocument.end()
     );
 
     arx::dualAssignment(inputDocument);
